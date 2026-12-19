@@ -62,7 +62,7 @@
     {
       "name": "balances",
       "title": "Germany is owed over €1 trillion through TARGET; Spain and Italy owe €750 billion between them",
-      "description": "End-of-month TARGET balances of four euro area central banks, billions of euros, May 2008 to October 2026; above zero is a claim on the Eurosystem, below a liability (ECB).",
+      "description": "End-of-month TARGET balances of four euro area central banks, billions of euros, from May 2008; above zero is a claim on the Eurosystem, below a liability (ECB).",
       "resources": [
         "target-balances"
       ],
