@@ -1,0 +1,165 @@
+{
+  "name": "target-balances",
+  "title": "TARGET Balances of Euro Area Central Banks, Monthly since 2008",
+  "description": "Germany's Bundesbank is owed €1.05 trillion by the rest of the euro system through TARGET, the euro area's payment system, while Spain's and Italy's central banks owe €419 billion and €329 billion (October 2026). The end-of-month TARGET balance of every euro area national central bank and the ECB since May 2008, from the ECB. Updated monthly.",
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html",
+      "title": "Package licence chosen by the publisher to match the ECB's terms, which govern the data: users \"may make free use of the information\" provided it appears accurately and the ECB is cited as the source; anyone selling documents that include it must tell buyers it is available free of charge; modifications must be stated (https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html). Credit: European Central Bank."
+    }
+  ],
+  "sources": [
+    {
+      "title": "European Central Bank, ECB Data Portal, TARGET balances (dataset TGB), end-of-month positions",
+      "path": "https://data.ecb.europa.eu/data/datasets/TGB"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml"
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "target-balances",
+      "path": "data/target-balances.csv",
+      "title": "End-of-month TARGET balances by central bank, millions of euros, since May 2008",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month",
+          "code"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "yearmonth",
+            "description": "Month (balance at the end of the month)."
+          },
+          {
+            "name": "central_bank",
+            "type": "string",
+            "description": "National central bank (named by country), the European Central Bank, or the central banks outside the euro area taken together."
+          },
+          {
+            "name": "code",
+            "type": "string",
+            "description": "ECB area code (country code; 4F for the ECB; U4 for outside the euro area)."
+          },
+          {
+            "name": "balance_eur_m",
+            "type": "number",
+            "description": "TARGET balance, millions of euros: positive is a claim on the Eurosystem, negative a liability to it. Countries appear from the month they joined the euro."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "balances",
+      "title": "Germany is owed over €1 trillion through TARGET; Spain and Italy owe €750 billion between them",
+      "description": "End-of-month TARGET balances of four euro area central banks, billions of euros, May 2008 to October 2026; above zero is a claim on the Eurosystem, below a liability (ECB).",
+      "resources": [
+        "target-balances"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 340,
+        "transform": [
+          {
+            "filter": "indexof(['DE','IT','ES','FR'], datum.code) >= 0"
+          },
+          {
+            "calculate": "toNumber(datum.balance_eur_m)/1000",
+            "as": "bn"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "rule",
+              "color": "#9ca3af"
+            },
+            "encoding": {
+              "y": {
+                "datum": 0
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "month",
+                "type": "temporal",
+                "axis": {
+                  "title": null,
+                  "format": "%Y",
+                  "tickCount": 10
+                }
+              },
+              "y": {
+                "field": "bn",
+                "type": "quantitative",
+                "axis": {
+                  "title": "TARGET balance (€ billion)"
+                }
+              },
+              "color": {
+                "field": "central_bank",
+                "type": "nominal",
+                "title": null,
+                "sort": [
+                  "Germany",
+                  "France",
+                  "Spain",
+                  "Italy"
+                ],
+                "scale": {
+                  "domain": [
+                    "Germany",
+                    "France",
+                    "Spain",
+                    "Italy"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#8b929d",
+                    "#c2410c",
+                    "#16a34a"
+                  ]
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "central_bank",
+                  "title": "Central bank"
+                },
+                {
+                  "field": "month",
+                  "type": "temporal",
+                  "format": "%b %Y",
+                  "title": "Month"
+                },
+                {
+                  "field": "bn",
+                  "type": "quantitative",
+                  "format": ",.0f",
+                  "title": "€ billion"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
