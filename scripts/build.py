@@ -7,6 +7,7 @@ Standard library only. Run: python3 scripts/build.py
 """
 import csv
 import io
+import time
 import urllib.request
 from pathlib import Path
 
@@ -19,9 +20,21 @@ NAMES = {"AT": "Austria", "BE": "Belgium", "BG": "Bulgaria", "CY": "Cyprus", "DE
          "4F": "European Central Bank", "U4": "Central banks outside the euro area"}
 
 
+def fetch(req, tries=5):
+    """The ECB's service sometimes stalls for GitHub's runners, so try again before giving up."""
+    for n in range(tries):
+        try:
+            return urllib.request.urlopen(req, timeout=60).read().decode("utf-8-sig")
+        except OSError as e:
+            if n == tries - 1:
+                raise
+            print(f"try {n + 1} failed: {e}; waiting")
+            time.sleep(20 * (n + 1))
+
+
 def main():
     req = urllib.request.Request(URL, headers={"User-Agent": UA})
-    rows = list(csv.DictReader(io.StringIO(urllib.request.urlopen(req, timeout=120).read().decode("utf-8-sig"))))
+    rows = list(csv.DictReader(io.StringIO(fetch(req))))
     out = []
     for r in rows:
         assert (r["UNIT"], r["UNIT_MULT"], r["BS_ITEM"]) == ("EUR", "6", "A094T"), r["KEY"]
